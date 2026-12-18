@@ -1,0 +1,15 @@
+{
+  "name": "ডিজিটাল উদ্যোক্তা - Nagad & bKash Hub",
+  "short_name": "উদ্যোক্তা",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ed1c24",
+  "icons": [
+    {
+      "src": "https://flaticon.com",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
