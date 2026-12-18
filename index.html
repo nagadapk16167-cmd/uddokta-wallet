@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>উদ্যোক্তা ওয়ালেট - Nagad & bKash Agent Hub</title>
+  <link rel="manifest" href="manifest.json" />
+  <link href="https://googleapis.com" rel="stylesheet">
+  <script src="https://gstatic.com"></script>
+  <script src="https://gstatic.com"></script>
+  <style>
+    * { box-sizing: border-box; font-family: 'Hind Siliguri', sans-serif; margin: 0; padding: 0; }
+    body { background: #7f1d1d; display: flex; justify-content: center; }
+    .app { width: 100%; max-width: 420px; min-height: 100vh; background: #f8f9fa; box-shadow: 0 0 25px rgba(0,0,0,0.3); padding-bottom: 50px; }
+    .header { background: linear-gradient(180deg, #f37021 0%, #ed1c24 100%); color: #fff; padding: 18px 20px 36px; text-align: center; position: relative; }
+    .admin-theme { background: linear-gradient(135deg, #1f2937, #111827) !important; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 18px; }
+    .store-title { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+    .balance-pill { background: #fff; color: #ed1c24; padding: 7px 20px; border-radius: 25px; display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; cursor: pointer; box-shadow: 0 3px 8px rgba(0,0,0,0.15); }
+    .coin-icon { background: #ed1c24; color: #fff; width: 20px; height: 20px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; }
+    .comm-bar { background: rgba(0,0,0,0.2); padding: 5px 12px; border-radius: 20px; display: inline-flex; align-items: center; gap: 8px; font-size: 12px; margin-bottom: 10px; }
+    .comm-btn { background: #fff; color: #ed1c24; border: none; padding: 2px 10px; border-radius: 12px; font-weight: 700; font-size: 11px; cursor: pointer; }
+    .menu-container { background: #fff; margin: -20px 14px 14px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); overflow: hidden; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); }
+    .card { padding: 20px 10px; text-align: center; cursor: pointer; border-bottom: 1px solid #f1f5f9; border-right: 1px solid #f1f5f9; transition: 0.15s; }
+    .card:nth-child(even) { border-right: none; }
+    .card:active { background: #fff7ed; }
+    .card-icon { font-size: 26px; margin-bottom: 6px; display: block; }
+    .card p { font-size: 13.5px; font-weight: 600; color: #374151; }
+    .section { padding: 0 14px; margin-top: 12px; }
+    .section-box { background: #fff; padding: 14px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+    .tx { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #f1f5f9; font-size: 13px; gap: 8px; }
+    .tx:last-child { border-bottom: none; }
+    .badge-nagad { background: #ffedd5; color: #c2410c; padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: 700; }
+    .badge-bkash { background: #fce7f3; color: #be185d; padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: 700; }
+    .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.65); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 50; }
+    .modal-box { background: #fff; width: 100%; max-width: 360px; padding: 20px; border-radius: 16px; max-height: 90vh; overflow-y: auto; }
+    .modal-box input, .modal-box select { width: 100%; padding: 11px; margin: 7px 0; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; }
+    .btn { width: 100%; padding: 11px; background: linear-gradient(90deg, #f37021, #ed1c24); color: #fff; border: none; border-radius: 8px; font-size: 14.5px; font-weight: 700; cursor: pointer; margin-top: 8px; }
+    .btn-sm { border: none; padding: 5px 9px; border-radius: 6px; font-size: 11.5px; font-weight: 700; cursor: pointer; color: #fff; }
+    .login-screen { position: fixed; inset: 0; background: linear-gradient(180deg, #f37021, #b91c1c); color: #fff; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 24px; z-index: 100; text-align: center; }
+    .login-screen input { padding: 12px; font-size: 16px; text-align: center; border-radius: 10px; border: none; width: 250px; margin: 6px 0; }
+  </style>
+</head>
+<body>
+  <div class="login-screen" id="loginScreen">
+  <h2 id="secretTrigger" onclick="tapSecret()" style="font-size:26px; margin-bottom:4px; user-select:none;">ডিজিটাল উদ্যোক্তা</h2>
+  <p style="margin-bottom:12px; font-size:13px; opacity:0.95;">নগদ ও বিকাশ এজেন্ট নেটওয়ার্ক ওয়ালেট</p>
+  <input type="text" id="phoneInput" placeholder="মোবাইল নম্বর (01...)" />
+  <input type="password" id="pinInput" maxlength="4" placeholder="৪-সংখ্যার পিন" />
+  <button class="btn" style="max-width:250px; background:#fff; color:#ed1c24;" onclick="loginUser()">লগইন করুন</button>
+  <button class="btn" style="max-width:250px; background:#e2136e;" onclick="openExternalSendModal()">বাইরের এজেন্ট থেকে টাকা পাঠান</button>
+  <button class="btn" style="max-width:250px; background:rgba(0,0,0,0.25); border:1px solid #fff;" onclick="openRegModal()">নতুন নিবন্ধন (NID)</button>
+</div>
+
+<div class="app">
+  <div class="header" id="appHeader">
+    <div class="top-bar">
+      <span onclick="location.reload()" style="cursor:pointer;">☰</span>
+      <span id="roleTitle" style="font-size:16px; font-weight:600;">উদ্যোক্তা</span>
+      <span>🔔</span>
+    </div>
+    <div class="store-title" id="storeName">Store Name</div>
+
+    <div id="commBox" style="display:none;">
+      <div class="comm-bar">
+        <span>কমিশন: ৳ <strong id="commVal">0.00</strong></span>
+        <button class="comm-btn" onclick="claimCommission()">মূল ব্যালেন্সে যোগ করুন</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="balance-pill" onclick="showBalance()">
+        <span class="coin-icon">৳</span>
+        <span id="balanceText">ব্যালেন্স জানতে ট্যাপ করুন</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="menu-container">
+    <div class="grid-2" id="menuGrid"></div>
+  </div>
+  <div class="section" id="incomingReqSection" style="display:none;">
+    <div class="section-box" style="border-left: 4px solid #e2136e;">
+      <h3 style="font-size:15px; margin-bottom:6px; color:#be185d;">বাইরের এজেন্টের টাকা পাঠানোর রিকোয়েস্ট</h3>
+      <div id="incomingReqList"></div>
+    </div>
+  </div>
+
+  <div class="section" id="connectedAgentsSection" style="display:none;">
+    <div class="section-box" style="border-left: 4px solid #f37021;">
+      <h3 style="font-size:15px; margin-bottom:6px; color:#c2410c;">কানেক্টেড এজেন্ট তালিকা (bKash / Nagad)</h3>
+      <div id="connectedAgentsList"></div>
+    </div>
+  </div>
+
+  <div class="section" id="adminUsersSection" style="display:none;">
+    <div class="section-box">
+      <h3 style="font-size:15px; margin-bottom:6px; color:#ed1c24;">নিবন্ধিত উদ্যোক্তা ও গ্রাহক তালিকা</h3>
+      <div id="userList"></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-box">
+      <h3 style="font-size:15px; margin-bottom:6px; color:#374151;">সাম্প্রতিক লেনদেন (Statement)</h3>
+      <div id="txList"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="actionModal">
+  <div class="modal-box">
+    <h3 id="modalTitle" style="color:#ed1c24;">লেনদেন</h3>
+    <p id="limitHint" style="font-size:12px; color:#4b5563; margin-bottom:6px; background:#fff7ed; padding:6px; border-radius:6px;"></p>
+    <select id="newRole" style="display:none;">
+      <option value="agent">উদ্যোক্তা (Agent)</option>
+      <option value="user">গ্রাহক (Personal User)</option>
+    </select>
+    <input type="text" id="newAccName" placeholder="দোকান বা গ্রাহকের নাম" style="display:none;" />
+    <select id="connectedSelect" style="display:none;"></select>
+    <input type="text" id="targetPhone" placeholder="মোবাইল নম্বর (01...)" />
+    <input type="text" id="newPin" placeholder="নতুন ৪-সংখ্যার পিন" style="display:none;" maxlength="4" />
+    <input type="number" id="txAmount" placeholder="টাকার পরিমাণ (৳)" />
+    <button class="btn" onclick="processAction()">নিশ্চিত করুন</button>
+    <button class="btn" style="background:#6b7280;" onclick="closeModal()">বাতিল</button>
+  </div>
+</div>
+
+<div class="modal" id="externalSendModal">
+  <div class="modal-box">
+    <h3 style="color:#e2136e;">বাইরের এজেন্ট থেকে টাকা পাঠান</h3>
+    <p style="font-size:12px; color:#4b5563; margin-bottom:6px;">প্রাপক উদ্যোক্তা রিকোয়েস্ট Accept করলে আপনার নম্বরটি স্থায়ীভাবে কানেক্ট হয়ে যাবে।</p>
+    <select id="extProvider">
+      <option value="bKash Agent">বিকাশ এজেন্ট (bKash Agent)</option>
+      <option value="Nagad Agent">নগদ এজেন্ট (Nagad Agent)</option>
+    </select>
+    <input type="text" id="extSenderName" placeholder="আপনার এজেন্ট দোকানের নাম" />
+    <input type="text" id="extSenderPhone" placeholder="আপনার এজেন্ট নম্বর (01...)" />
+    <input type="text" id="extReceiverPhone" placeholder="যে নগদ উদ্যোক্তা নম্বরে পাঠাবেন (01...)" />
+    <input type="text" id="extTrxId" placeholder="Transaction ID (TrxID)" />
+    <input type="number" id="extAmount" placeholder="টাকার পরিমাণ (৳)" />
+    <button class="btn" style="background:#e2136e;" onclick="submitExternalSend()">টাকা পাঠানোর রিকোয়েস্ট দিন</button>
+    <button class="btn" style="background:#6b7280;" onclick="document.getElementById('externalSendModal').style.display='none'">বাতিল</button>
+  </div>
+</div>
+
+<div class="modal" id="regModal">
+  <div class="modal-box">
+    <h3 style="color:#ed1c24;">নতুন অ্যাকাউন্ট নিবন্ধন</h3>
+    <select id="regRole">
+      <option value="agent">উদ্যোক্তা অ্যাকাউন্ট (Agent)</option>
+      <option value="user">গ্রাহক অ্যাকাউন্ট (Personal)</option>
+    </select>
+    <input type="text" id="regName" placeholder="দোকানের নাম বা পূর্ণ নাম" />
+    <input type="text" id="regPhone" placeholder="মোবাইল নম্বর (01...)" />
+    <input type="text" id="regNid" placeholder="NID কার্ড নম্বর" />
+    <input type="password" id="regPin" maxlength="4" placeholder="৪-সংখ্যার পিন সেট করুন" />
+    <button class="btn" onclick="submitRegistration()">নিবন্ধন সম্পন্ন করুন</button>
+    <button class="btn" style="background:#6b7280;" onclick="document.getElementById('regModal').style.display='none'">বাতিল</button>
+  </div>
+</div>
+<script>
+  const firebaseConfig = {
+    apiKey: "YOUR_API_KEY",
+    databaseURL: "YOUR_DATABASE_URL"
+  };
+
+  let db = null;
+  if (firebaseConfig.apiKey !== "YOUR_API_KEY") {
+    firebase.initializeApp(firebaseConfig);
+    db = firebase.database();
+  }
+
+  let defaultUsers = {
+    "01800000001": { name: "Azim General Store", nid: "1990000002", pin: "5678", role: "agent", status: "active", balance: 150000, commission: 0, connected: [] },
+    "01700000001": { name: "Demo Customer", nid: "1995000001", pin: "1234", role: "user", status: "active", balance: 45000, commission: 0 },
+    "01900000001": { name: "System Control", nid: "0000000000", pin: "9999", role: "admin", status: "active", balance: 10000000, commission: 0 }
+  };
+
+  let users = JSON.parse(localStorage.getItem('nagad_bkash_users')) || defaultUsers;
+  let txs = JSON.parse(localStorage.getItem('nagad_bkash_txs')) || [];
+  let extReqs = JSON.parse(localStorage.getItem('nagad_bkash_reqs')) || [];
+  let currentUserPhone = '';
+  let currentAction = '';
+  let failedAttempts = 0;
+  let secretTaps = 0;
+  let adminUnlocked = false;
+
+  if (db) {
+    db.ref('users').on('value', snap => {
+      if (snap.val()) { users = snap.val(); renderDashboard(); }
+      else { db.ref('users').set(users); }
+    });
+    db.ref('txs').on('value', snap => {
+      if (snap.val()) { txs = Object.values(snap.val()).reverse(); renderTx(); }
+    });
+    db.ref('extReqs').on('value', snap => {
+      if (snap.val()) { extReqs = Object.entries(snap.val()).map(([id, v]) => ({ id, ...v })); renderDashboard(); }
+    });
+  }
+
+  function saveState() {
+    localStorage.setItem('nagad_bkash_users', JSON.stringify(users));
+    localStorage.setItem('nagad_bkash_txs', JSON.stringify(txs));
+    localStorage.setItem('nagad_bkash_reqs', JSON.stringify(extReqs));
+    if (db) { db.ref('users').set(users); }
+  }
+
+  function tapSecret() {
+    secretTaps++;
+    if (secretTaps >= 5) {
+      adminUnlocked = true;
+      secretTaps = 0;
+      document.getElementById('loginScreen').style.background = '#111827';
+      document.getElementById('secretTrigger').innerText = 'সিস্টেম ভেরিফিকেশন';
+    }
+  }
+
+  function loginUser() {
+    if (failedAttempts >= 3) return alert('সিকিউরিটি লক: ৩ বার ভুল পিন দেওয়ায় লগইন সাময়িক বন্ধ।');
+    const phone = document.getElementById('phoneInput').value.trim();
+    const pin = document.getElementById('pinInput').value.trim();
+    const u = users[phone];
+
+    if (!u || u.pin !== pin) {
+      failedAttempts++;
+      return alert(`ভুল নম্বর বা পিন! (বাকি চেষ্টা: ${3 - failedAttempts} বার)`);
+    }
+    if (u.role === 'admin' && !adminUnlocked) return alert('ভুল নম্বর বা পিন!');
+    if (u.status === 'pending') return alert('আপনার উদ্যোক্তা অ্যাকাউন্টটি অনুমোদনের অপেক্ষায় আছে।');
+    if (u.status === 'locked') return alert('আপনার অ্যাকাউন্টটি সাময়িকভাবে লক করা হয়েছে।');
+
+    failedAttempts = 0;
+    currentUserPhone = phone;
+    document.getElementById('loginScreen').style.display = 'none';
+    renderDashboard();
+    renderTx();
+  }
+  function openExternalSendModal() { document.getElementById('externalSendModal').style.display = 'flex'; }
+
+  function submitExternalSend() {
+    const provider = document.getElementById('extProvider').value;
+    const senderName = document.getElementById('extSenderName').value.trim();
+    const senderPhone = document.getElementById('extSenderPhone').value.trim();
+    const receiverPhone = document.getElementById('extReceiverPhone').value.trim();
+    const trxId = document.getElementById('extTrxId').value.trim();
+    const amt = parseFloat(document.getElementById('extAmount').value) || 0;
+
+    if (!senderName || !/^01[3-9][0-9]{8}$/.test(senderPhone) || !/^01[3-9][0-9]{8}$/.test(receiverPhone) || !trxId || amt <= 0) {
+      return alert('সঠিক নাম, ১১-সংখ্যার নম্বর, TrxID এবং টাকার পরিমাণ দিন!');
+    }
+    if (!users[receiverPhone] || users[receiverPhone].role !== 'agent') {
+      return alert('এই নম্বরে কোনো নিবন্ধিত নগদ উদ্যোক্তা অ্যাকাউন্ট নেই!');
+    }
+
+    const reqObj = {
+      type: 'INCOMING_TRANSFER',
+      provider, senderName, senderPhone, receiverPhone, trxId, amt,
+      status: 'pending',
+      time: new Date().toLocaleTimeString()
+    };
+    extReqs.unshift(reqObj);
+    if (db) db.ref('extReqs').push(reqObj);
+    saveState();
+    document.getElementById('externalSendModal').style.display = 'none';
+    alert('রিকোয়েস্ট পাঠানো হয়েছে! উদ্যোক্তা রিকোয়েস্টটি Accept করলে আপনার এজেন্ট অ্যাকাউন্ট কানেক্ট হয়ে যাবে।');
+  }
+
+  function acceptIncomingRequest(idx) {
+    const req = extReqs[idx];
+    if (!req || req.status !== 'pending') return;
+    const me = users[currentUserPhone];
+
+    me.balance = Number((me.balance + req.amt).toFixed(2));
+    if (!me.connected) me.connected = [];
+
+    const alreadyConnected = me.connected.some(c => c.phone === req.senderPhone && c.provider === req.provider);
+    if (!alreadyConnected) {
+      me.connected.push({ name: req.senderName, phone: req.senderPhone, provider: req.provider });
+    }
+
+    req.status = 'accepted';
+    saveState();
+    if (db && req.id) db.ref('extReqs/' + req.id + '/status').set('accepted');
+    logTx(`${req.provider} (${req.senderName}) থেকে রিসিভ ও কানেক্ট`, req.amt);
+    renderDashboard();
+    renderTx();
+    showBalance();
+    alert(`সফল! ৳${req.amt} মূল ব্যালেন্সে যোগ হয়েছে এবং "${req.senderName}" (${req.provider}) আপনার সাথে কানেক্ট হয়েছে।`);
+  }
+
+  function sendRefillToConnected(targetPhone, provider, amt) {
+    const me = users[currentUserPhone];
+    if (!me.connected) me.connected = [];
+
+    const isTrusted = me.connected.some(c => c.phone === targetPhone && c.provider === provider);
+    if (!isTrusted) {
+      return alert('এই এজেন্ট এখনো কানেক্টেড নয়! প্রথমবার রিকোয়েস্ট Accept করে কানেক্ট করুন।');
+    }
+
+    me.balance = Number((me.balance + amt).toFixed(2));
+
+    const autoRecord = {
+      type: 'AUTO_REFILL',
+      provider,
+      senderName: me.name,
+      senderPhone: currentUserPhone,
+      receiverPhone: targetPhone,
+      trxId: 'AUTO-' + Math.floor(100000 + Math.random() * 900000),
+      amt,
+      status: 'auto-approved',
+      time: new Date().toLocaleTimeString()
+    };
+
+    extReqs.unshift(autoRecord);
+    if (db) db.ref('extReqs').push(autoRecord);
+    saveState();
+    logTx(`অটো-রিফিল (${provider}: ${targetPhone}) থেকে ব্যালেন্স যোগ`, amt);
+    renderDashboard();
+    renderTx();
+    showBalance();
+    alert(`সফল! কানেক্টেড এজেন্ট (${provider} - ${targetPhone}) থেকে ৳${amt} স্বয়ংক্রিয়ভাবে আপনার মূল ব্যালেন্সে যোগ হয়েছে।`);
+  }
+
+  function disconnectAgent(idx) {
+    const me = users[currentUserPhone];
+    if (!me.connected || !me.connected[idx]) return;
+    const target = me.connected[idx];
+    if (!confirm(`আপনি কি নিশ্চিতভাবে "${target.name}" (${target.provider} - ${target.phone})-কে ডিসকানেক্ট করতে চান?`)) return;
+
+    me.connected.splice(idx, 1);
+    saveState();
+    logTx(`এজেন্ট ডিসকানেক্ট করা হয়েছে: ${target.name} (${target.phone})`, 0);
+    renderDashboard();
+    renderTx();
+    alert('এজেন্ট সফলভাবে ডিসকানেক্ট হয়েছে।');
+  }
+  function claimCommission() {
+    const u = users[currentUserPhone];
+    const comm = u.commission || 0;
+    if (comm <= 0) return alert('যোগ করার মতো কোনো কমিশন নেই।');
+    u.balance = Number((u.balance + comm).toFixed(2));
+    u.commission = 0;
+    saveState();
+    logTx(`কমিশন মূল ব্যালেন্সে যোগ: ${u.name}`, comm);
+    renderDashboard();
+    renderTx();
+    showBalance();
+  }
+
+  function toggleUserStatus(phone) {
+    if (phone === currentUserPhone) return;
+    users[phone].status = (users[phone].status === 'active') ? 'locked' : 'active';
+    saveState();
+    renderDashboard();
+  }
+
+  function renderDashboard() {
+    if (!currentUserPhone) return;
+    const u = users[currentUserPhone];
+    const header = document.getElementById('appHeader');
+    const grid = document.getElementById('menuGrid');
+    document.getElementById('storeName').innerText = u.name || currentUserPhone;
+
+    if (u.role === 'admin') {
+      header.className = 'header admin-theme';
+      document.getElementById('roleTitle').innerText = 'কন্ট্রোল প্যানেল';
+      document.getElementById('commBox').style.display = 'none';
+      document.getElementById('incomingReqSection').style.display = 'block';
+      document.getElementById('connectedAgentsSection').style.display = 'none';
+      document.getElementById('adminUsersSection').style.display = 'block';
+
+      const allPending = extReqs.map((r, i) => r.status === 'pending' ?
+        `<div class="tx">
+          <span><strong>${r.senderName}</strong> (${r.provider}) -> ${r.receiverPhone}<br><small>৳${r.amt} | Trx: ${r.trxId}</small></span>
+          <button class="btn-sm" style="background:#059669;" onclick="adminApproveReq(${i})">Approve</button>
+        </div>` : '').join('');
+      document.getElementById('incomingReqList').innerHTML = allPending || '<small style="color:#6b7280;">কোনো পেন্ডিং রিকোয়েস্ট নেই</small>';
+
+      document.getElementById('userList').innerHTML = Object.entries(users)
+        .filter(([ph, d]) => d.role !== 'admin')
+        .map(([ph, d]) => {
+          const st = d.status || 'active';
+          return `<div class="tx">
+            <span><strong>${d.name}</strong> (${d.role})<br><small>${ph} | ৳${d.balance} | ${st.toUpperCase()}</small></span>
+            <button class="btn-sm" style="background:${st==='active'?'#dc2626':'#059669'};" onclick="toggleUserStatus('${ph}')">${st==='active'?'Lock':'Approve'}</button>
+          </div>`;
+        }).join('');
+
+      grid.innerHTML = `
+        <div class="card" onclick="openModal('Create Account')"><span class="card-icon">➕</span><p>নতুন উদ্যোক্তা/গ্রাহক</p></div>
+        <div class="card" onclick="openModal('Load E-Money')"><span class="card-icon">💰</span><p>সরাসরি ই-মানি লোড</p></div>
+        <div class="card" onclick="openRegModal()"><span class="card-icon">📋</span><p>NID নিবন্ধন</p></div>
+        <div class="card" onclick="location.reload()"><span class="card-icon">🔒</span><p>লগআউট</p></div>
+      `;
+    } else if (u.role === 'agent') {
+      header.className = 'header';
+      document.getElementById('roleTitle').innerText = 'উদ্যোক্তা (Nagad & bKash)';
+      document.getElementById('commBox').style.display = 'block';
+      document.getElementById('commVal').innerText = (u.commission || 0).toFixed(2);
+      document.getElementById('incomingReqSection').style.display = 'block';
+      document.getElementById('connectedAgentsSection').style.display = 'block';
+      document.getElementById('adminUsersSection').style.display = 'none';
+
+      const myIncoming = extReqs.map((r, i) => (r.receiverPhone === currentUserPhone && r.status === 'pending') ?
+        `<div class="tx">
+          <span>
+            <span class="${r.provider.includes('bKash')?'badge-bkash':'badge-nagad'}">${r.provider}</span>
+            <strong>${r.senderName}</strong> (${r.senderPhone})<br>
+            <small>পরিমাণ: <b>৳${r.amt}</b> | TrxID: ${r.trxId}</small>
+          </span>
+          <button class="btn-sm" style="background:#059669;" onclick="acceptIncomingRequest(${i})">Accept ও কানেক্ট</button>
+        </div>` : '').join('');
+      document.getElementById('incomingReqList').innerHTML = myIncoming || '<small style="color:#6b7280;">নতুন কোনো রিকোয়েস্ট নেই</small>';
+
+      const connList = (u.connected || []).map((c, idx) =>
+        `<div class="tx">
+          <span>
+            <span class="${c.provider.includes('bKash')?'badge-bkash':'badge-nagad'}">${c.provider}</span>
+            <strong>${c.name}</strong> <small style="color:#059669; font-weight:700;">(✓ Auto)</small><br>
+            <small>${c.phone}</small>
+          </span>
+          <div style="display:flex; gap:4px;">
+            <button class="btn-sm" style="background:#f37021;" onclick="openRefillFor('${c.phone}', '${c.provider}')">ব্যালেন্স চান</button>
+            <button class="btn-sm" style="background:#dc2626;" onclick="disconnectAgent(${idx})">Disconnect</button>
+          </div>
+        </div>`
+      ).join('');
+      document.getElementById('connectedAgentsList').innerHTML = connList || '<small style="color:#6b7280;">এখনো কোনো বাইরের এজেন্ট কানেক্ট হয়নি</small>';
+
+      grid.innerHTML = `
+        <div class="card" onclick="openModal('Cash In')"><span class="card-icon">📲</span><p>ক্যাশ ইন</p></div>
+        <div class="card" onclick="openModal('Request Refill')"><span class="card-icon">🔄</span><p>ব্যালেন্স রিকোয়েস্ট</p></div>
+        <div class="card" onclick="openExternalSendModal()"><span class="card-icon">📥</span><p>বিকাশ/নগদ রিসিভ</p></div>
+        <div class="card" onclick="openRegModal()"><span class="card-icon">📋</span><p>নিবন্ধন</p></div>
+        <div class="card" onclick="openModal('Bill Pay')"><span class="card-icon">🧾</span><p>বিল পে</p></div>
+        <div class="card" onclick="location.reload()"><span class="card-icon">🔒</span><p>লগআউট</p></div>
+      `;
+    } else {
+      header.className = 'header';
+      document.getElementById('roleTitle').innerText = 'পার্সোনাল ওয়ালেট';
+      document.getElementById('commBox').style.display = 'none';
+      document.getElementById('incomingReqSection').style.display = 'none';
+      document.getElementById('connectedAgentsSection').style.display = 'none';
+      document.getElementById('adminUsersSection').style.display = 'none';
+      grid.innerHTML = `
+        <div class="card" onclick="openModal('Cash Out')"><span class="card-icon">🏧</span><p>ক্যাশ আউট (এজেন্ট)</p></div>
+        <div class="card" onclick="openModal('Send Money')"><span class="card-icon">💸</span><p>সেন্ড মানি</p></div>
+        <div class="card" onclick="openModal('Bill Pay')"><span class="card-icon">🧾</span><p>বিল পে</p></div>
+        <div class="card" onclick="location.reload()"><span class="card-icon">🔒</span><p>লগআউট</p></div>
+      `;
+    }
+        }
+  function adminApproveReq(idx) {
+    const req = extReqs[idx];
+    if (!req || req.status !== 'pending') return;
+    if (users[req.receiverPhone]) {
+      users[req.receiverPhone].balance = Number((users[req.receiverPhone].balance + req.amt).toFixed(2));
+      req.status = 'accepted';
+      saveState();
+      if (db && req.id) db.ref('extReqs/' + req.id + '/status').set('accepted');
+      logTx(`অ্যাডমিন কর্তৃক রিকোয়েস্ট অনুমোদিত (${req.provider})`, req.amt);
+      renderDashboard();
+      renderTx();
+    }
+  }
+
+  function openRefillFor(phone, provider) {
+    const amt = parseFloat(prompt(`${provider} (${phone}) থেকে কত টাকা অটো-রিফিল করবেন?`));
+    if (amt && amt > 0) sendRefillToConnected(phone, provider, amt);
+  }
+
+  function showBalance() {
+    const txt = document.getElementById('balanceText');
+    txt.innerText = '৳ ' + users[currentUserPhone].balance.toFixed(2);
+    setTimeout(() => { txt.innerText = 'ব্যালেন্স জানতে ট্যাপ করুন'; }, 3500);
+  }
+
+  function openModal(action) {
+    currentAction = action;
+    document.getElementById('modalTitle').innerText = action;
+    const isCreate = action === 'Create Account';
+    const isRefill = action === 'Request Refill';
+
+    document.getElementById('newRole').style.display = isCreate ? 'block' : 'none';
+    document.getElementById('newAccName').style.display = isCreate ? 'block' : 'none';
+    document.getElementById('newPin').style.display = isCreate ? 'block' : 'none';
+
+    const connSel = document.getElementById('connectedSelect');
+    const targetInp = document.getElementById('targetPhone');
+
+    if (isRefill) {
+      const list = users[currentUserPhone].connected || [];
+      if (list.length === 0) return alert('আগে কোনো বিকাশ বা নগদ এজেন্ট থেকে টাকা রিসিভ করে কানেক্ট করুন!');
+      connSel.innerHTML = list.map(c => `<option value="${c.phone}|${c.provider}">${c.name} - ${c.phone} (${c.provider})</option>`).join('');
+      connSel.style.display = 'block';
+      targetInp.style.display = 'none';
+    } else {
+      connSel.style.display = 'none';
+      targetInp.style.display = 'block';
+    }
+
+    let hint = '';
+    if (action === 'Cash In') hint = 'ক্যাশ ইন সীমা: সর্বোচ্চ ৫০,০০০ ৳ (কমিশন: হাজারে ৪.০০ ৳)';
+    else if (action === 'Cash Out') hint = 'ক্যাশ আউট সীমা: সর্বোচ্চ ৩০,০০০ ৳ (কমিশন: হাজারে ৪.১০ ৳)';
+    else if (isRefill) hint = 'কানেক্টেড এজেন্ট সিলেক্ট করে টাকার পরিমাণ দিন—তাৎক্ষণিকভাবে ব্যালেন্স যোগ হবে।';
+
+    document.getElementById('limitHint').innerText = hint;
+    document.getElementById('limitHint').style.display = hint ? 'block' : 'none';
+    document.getElementById('actionModal').style.display = 'flex';
+  }
+
+  function closeModal() { document.getElementById('actionModal').style.display = 'none'; }
+
+  function processAction() {
+    const amt = parseFloat(document.getElementById('txAmount').value) || 0;
+    const sender = users[currentUserPhone];
+
+    if (currentAction === 'Request Refill') {
+      if (amt <= 0) return alert('সঠিক টাকার পরিমাণ দিন!');
+      const [cPhone, cProvider] = document.getElementById('connectedSelect').value.split('|');
+      sendRefillToConnected(cPhone, cProvider, amt);
+      closeModal();
+      return;
+    }
+
+    const target = document.getElementById('targetPhone').value.trim();
+    if (!/^01[3-9][0-9]{8}$/.test(target)) return alert('সঠিক ১১-সংখ্যার মোবাইল নম্বর দিন!');
+
+    if (currentAction === 'Create Account') {
+      const pin = document.getElementById('newPin').value.trim();
+      const role = document.getElementById('newRole').value;
+      const name = document.getElementById('newAccName').value.trim() || 'New Store';
+      if (!/^[0-9]{4}$/.test(pin)) return alert('৪-সংখ্যার পিন দিন');
+      users[target] = { name, nid: 'Verified', pin, role, status: 'active', balance: amt, commission: 0, connected: [] };
+      logTx(`নতুন অ্যাকাউন্ট তৈরি: ${name}`, amt);
+    } else {
+      if (amt <= 0) return alert('সঠিক টাকার পরিমাণ দিন');
+      if (currentAction === 'Cash In' && amt > 50000) return alert('সর্বোচ্চ ৫০,০০০ টাকা ক্যাশ ইন করা যাবে।');
+      if (currentAction === 'Cash Out' && amt > 30000) return alert('সর্বোচ্চ ৩০,০০০ টাকা ক্যাশ আউট করা যাবে।');
+      if (amt > sender.balance) return alert('অ্যাকাউন্টে পর্যাপ্ত ব্যালেন্স নেই!');
+
+      const verifyPin = prompt('লেনদেন নিশ্চিত করতে ৪-সংখ্যার পিন দিন:');
+      if (verifyPin !== sender.pin) return alert('ভুল পিন! লেনদেন বাতিল।');
+
+      if (currentAction === 'Cash In' && sender.role === 'agent') {
+        if (!users[target] || users[target].status !== 'active') return alert('গ্রাহক অ্যাকাউন্ট সক্রিয় নয়!');
+        const comm = Number((amt * 0.004).toFixed(2));
+        sender.balance = Number((sender.balance - amt).toFixed(2));
+        sender.commission = Number(((sender.commission || 0) + comm).toFixed(2));
+        users[target].balance = Number((users[target].balance + amt).toFixed(2));
+        logTx(`ক্যাশ ইন: ${target} (কমিশন: ৳${comm})`, amt);
+      } else if (currentAction === 'Cash Out') {
+        if (!users[target] || users[target].role !== 'agent' || users[target].status !== 'active') return alert('সঠিক উদ্যোক্তা নম্বর দিন!');
+        const comm = Number((amt * 0.0041).toFixed(2));
+        sender.balance = Number((sender.balance - amt).toFixed(2));
+        users[target].balance = Number((users[target].balance + amt).toFixed(2));
+        users[target].commission = Number(((users[target].commission || 0) + comm).toFixed(2));
+        logTx(`ক্যাশ আউট: ${users[target].name} (কমিশন: ৳${comm})`, amt);
+      } else {
+        sender.balance = Number((sender.balance - amt).toFixed(2));
+        if (users[target] && users[target].role !== 'admin') users[target].balance = Number((users[target].balance + amt).toFixed(2));
+        logTx(`${currentAction}: ${target}`, amt);
+      }
+    }
+
+    saveState();
+    renderDashboard();
+    renderTx();
+    closeModal();
+    showBalance();
+  }
+
+  function openRegModal() { document.getElementById('regModal').style.display = 'flex'; }
+
+  function submitRegistration() {
+    const name = document.getElementById('regName').value.trim();
+    const phone = document.getElementById('regPhone').value.trim();
+    const nid = document.getElementById('regNid').value.trim();
+    const pin = document.getElementById('regPin').value.trim();
+    const role = document.getElementById('regRole').value;
+
+    if (!name || !/^01[3-9][0-9]{8}$/.test(phone) || !nid || !/^[0-9]{4}$/.test(pin)) return alert('সবগুলো তথ্য সঠিকভাবে দিন!');
+    if (users[phone]) return alert('এই নম্বর দিয়ে আগেই অ্যাকাউন্ট খোলা আছে!');
+
+    users[phone] = {
+      name, nid, pin, role,
+      status: role === 'agent' ? 'pending' : 'active',
+      balance: role === 'user' ? 50 : 0,
+      commission: 0,
+      connected: []
+    };
+    saveState();
+    logTx(`নতুন নিবন্ধন (${role}): ${name}`, 0);
+    alert(role === 'agent' ? 'উদ্যোক্তা আবেদন জমা হয়েছে! অনুমোদনের পর চালু হবে।' : 'গ্রাহক অ্যাকাউন্ট চালু হয়েছে!');
+    document.getElementById('regModal').style.display = 'none';
+    document.getElementById('phoneInput').value = phone;
+  }
+
+  function logTx(desc, amt) {
+    const item = { desc, amt, time: new Date().toLocaleTimeString() };
+    txs.unshift(item);
+    if (db) db.ref('txs').push(item);
+  }
+
+  function renderTx() {
+    document.getElementById('txList').innerHTML = txs.slice(0, 15).map(t =>
+      `<div class="tx"><span>${t.desc}</span><strong>৳ ${t.amt}</strong></div>`
+    ).join('');
+  }
+</script>
+</body>
+</html>
